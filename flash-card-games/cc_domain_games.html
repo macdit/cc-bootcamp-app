@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CC Domain Games</title>
+<meta name="claude:search" content="Five interactive study games, one for each domain of the ISC2 Certified in Cybersecurity (CC) exam: a CIA triad sorter, an incident response sequencer, an access control quiz, a network memory match and a cryptography and operations sorting board. Plays in the browser, like a flashcard quiz arcade.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f4;--card:#fff;--fg:#14232b;--mut:#566872;--line:#cfd9de;--acc:#0e7c86;--accfg:#fff;--ok:#17703f;--okbg:#ddf3e6;--bad:#b3261e;--badbg:#fbe4e1;--sel:#fff1c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d171c;--card:#15232a;--fg:#e6eef1;--mut:#92a8b2;--line:#29404a;--acc:#46c4cf;--accfg:#06191c;--ok:#5fd592;--okbg:#14301f;--bad:#ff8a7d;--badbg:#3a1a17;--sel:#4a3d12}}
+:root[data-theme="dark"]{--bg:#0d171c;--card:#15232a;--fg:#e6eef1;--mut:#92a8b2;--line:#29404a;--acc:#46c4cf;--accfg:#06191c;--ok:#5fd592;--okbg:#14301f;--bad:#ff8a7d;--badbg:#3a1a17;--sel:#4a3d12}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#app{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:4px 0}h2{margin:.2em 0}h3{margin:.2em 0 .4em}
+header p{margin:0 0 12px;color:var(--mut)}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+nav button{flex:0 0 auto;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+nav button.on{border-color:var(--acc);background:var(--acc);color:var(--accfg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-weight:700}
+.mut{color:var(--mut)}.q{font-size:1.15rem;margin:0 0 14px}.big{font-size:2rem;font-weight:700;margin:.2em 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+button{font:inherit;color:var(--fg)}
+.opt,.chip,.mem{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+.opt:hover:not(:disabled),.chip:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok,.chip.ok,.mem.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.go{background:var(--acc);color:var(--accfg);border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;margin-top:12px}
+.ghost{background:none;border:2px solid var(--acc);color:var(--fg);border-radius:10px;padding:8px 16px;cursor:pointer;margin-left:6px}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px}.okc{background:var(--okbg)}.badc{background:var(--badbg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip.sel{background:var(--sel);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+.mem{min-height:64px;text-align:center;font-size:.92rem}
+.mem.up{background:var(--sel);border-color:var(--acc)}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bucket{background:var(--card);border:2px dashed var(--acc);border-radius:12px;padding:10px;min-height:90px;cursor:pointer}
+.tag{display:inline-block;background:var(--okbg);border:1px solid var(--ok);border-radius:999px;padding:2px 10px;margin:3px 3px 0 0;font-size:.85rem}
+.shake{animation:sk .35s}
+@keyframes sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none;outline:2px solid var(--bad)}}
+button:focus-visible,.bucket:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style></head>
+<body><div id="app">
+<header><h1>CC Domain Games</h1><p>Five games, one for each ISC2 Certified in Cybersecurity domain. Pick a tab and play.</p></header>
+<nav id="nav"></nav><main id="stage"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5),st=$('#stage'),done={};let cur=0;
+const CIA=["Confidentiality","Integrity","Availability","Non-repudiation"];
+const D1=[["Encrypting a laptop hard drive",0,"Encryption keeps data readable only by authorized people."],
+["A hash comparison shows a file was altered",1,"Hashes detect unauthorized changes: integrity."],
+["A DDoS attack takes the website offline",2,"Systems must be reachable when needed: availability."],
+["A digital signature proves who sent the email",3,"The sender cannot later deny sending it."],
+["Someone reads your password over your shoulder",0,"Unauthorized disclosure breaks confidentiality."],
+["An attacker secretly edits a payroll amount",1,"Unauthorized modification breaks integrity."],
+["Redundant servers fail over automatically",2,"Redundancy keeps services available."],
+["Audit logs tie every action to a user ID",3,"Accountability stops people denying their actions."],
+["Classification labels limit who can read files",0,"Restricting access protects confidentiality."],
+["Ransomware locks all company files",2,"Authorized users lose access to data: availability."],
+["Checksums verify a downloaded installer",1,"Checksums confirm the data was not tampered with."],
+["Backups are restored after a disk failure",2,"Recovery restores access: availability."],
+["A signed contract cannot be disowned later",3,"Non-repudiation gives proof of origin and action."],
+["Need-to-know limits who sees a project",0,"Need-to-know restricts disclosure."],
+["Change approval before editing database records",1,"Controlled change protects accuracy."]];
+const D3=[["The file owner decides who else may open her spreadsheet.",["DAC","MAC","RBAC","Least privilege"],0,"Discretionary access control: the owner sets permissions."],
+["Data and users carry clearance labels, and the system enforces them. Owners cannot override.",["DAC","MAC","RBAC","Separation of duties"],1,"Mandatory access control is label-based and system-enforced."],
+["Everyone in the Nurse job role automatically gets chart access.",["DAC","MAC","RBAC","MFA"],2,"Role-based access control grants rights by job role."],
+["An intern gets only the permissions needed for the task, nothing more.",["Least privilege","Separation of duties","MAC","Defense in depth"],0,"Least privilege limits rights to the minimum required."],
+["The person who requests a payment cannot also approve it.",["Least privilege","Separation of duties","DAC","Non-repudiation"],1,"Separation of duties splits critical tasks between people."],
+["Password plus a hardware token is an example of:",["Single-factor","Multi-factor authentication","Authorization","Accounting"],1,"Two different factor types make MFA."],
+["Two interlocking doors admit one person at a time to stop tailgating.",["Mantrap","Firewall","Honeypot","VLAN"],0,"A mantrap (access control vestibule) is a physical control."],
+["A fingerprint scan is which authentication factor?",["Something you know","Something you have","Something you are","Somewhere you are"],2,"Biometrics are something you are."],
+["Logs record who accessed what and when. Which AAA part is this?",["Authentication","Authorization","Accounting","Availability"],2,"Accounting tracks and records activity."],
+["Checking a password to confirm who someone claims to be:",["Authentication","Authorization","Accounting","Encryption"],0,"Authentication proves identity; authorization decides what they may do."],
+["An employee changed departments but still holds old access rights.",["Privilege creep","Tailgating","Least privilege","Non-repudiation"],0,"Privilege creep builds up when old rights are never removed."],
+["Locks, fences, CCTV and guards are examples of:",["Physical controls","Technical controls","Administrative controls","Cloud controls"],0,"These are physical access controls."],
+["Giving a user a permission only after they prove who they are, based on their role:",["Authorization","Authentication","Hashing","Accounting"],0,"Authorization follows successful authentication."]];
+function mc(o){let it=sh(o.items).slice(0,10),i=0,lives=3,score=0,streak=0,t,left;
+function q(){clearInterval(t);if(i>=it.length||lives<1)return fin();const[x,op,a]=it[i],ops=op||o.opts;left=o.secs||0;
+st.innerHTML=`<div class="hud"><span>Question ${i+1}/${it.length}</span><span>${"❤️".repeat(lives)}</span><span>Score ${score}</span>${o.secs?'<span id="tm"></span>':''}</div><div class="card"><p class="q">${x}</p><div class="opts">${ops.map((y,k)=>`<button class="opt" data-k="${k}">${y}</button>`).join('')}</div><div id="fb"></div></div>`;
+st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));if(o.secs){tick();t=setInterval(tick,1000)}}
+function tick(){$('#tm').textContent='⏱ '+left;if(left<=0){pick(-1);return}left--}
+function pick(k){clearInterval(t);const a=it[i][2],w=it[i][3]||it[i][2],ok=k===a;
+st.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j===a)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+if(ok){streak++;score+=10+Math.min(streak,5)*2}else{streak=0;lives--}
+const why=it[i][3]||it[i][2];const last=i+1>=it.length||lives<1;
+$('#fb').innerHTML=`<div class="fb ${ok?'okc':'badc'}">${k<0?'Time is up. ':ok?'Correct! ':'Not quite. '}${it[i][op3(it[i])]}</div><button class="go" id="nx">${last?'See results':'Next'}</button>`;
+$('#nx').onclick=()=>{i++;q()}}
+function op3(r){return r.length>3?3:2}
+function fin(){const m=score>=140?'Exam ready for this domain.':score>=90?'Solid. Replay to lock in the ones you missed.':'Keep practicing. Replay and watch the explanations.';
+end(lives<1?'Out of lives':'Round complete',`<p class="big">${score} points</p><p>${m}</p>`)}
+q()}
+const SEQ=[["Incident response lifecycle","Put the six phases in order.",["Preparation","Detection and analysis","Containment","Eradication","Recovery","Post-incident activity"]],
+["Business continuity planning","Order the planning workflow.",["Business impact analysis","Set RTO and RPO targets","Write the continuity plan","Train and run exercises","Activate during disruption","Review and update"]],
+["Recovery sites","Fastest to slowest recovery.",["Hot site","Warm site","Cold site"]],
+["Plans by scope","Broadest to narrowest focus.",["BCP: keep the whole business running","DRP: restore IT after a disaster","IRP: handle a security incident"]]];
+function g2(){let r=0,tot=0;
+function round(){const[n,h,o]=SEQ[r];let nx=0,m=0;
+st.innerHTML=`<div class="hud"><span>Round ${r+1}/${SEQ.length}</span><span>Score ${tot}</span></div><div class="card"><h3>${n}</h3><p class="mut">${h} Tap the items in order.</p><div id="ch" class="chips"></div><div id="fb"></div></div>`;
+sh(o).forEach(x=>{const b=document.createElement('button');b.className='chip';b.textContent=x;
+b.onclick=()=>{if(b.disabled)return;if(x===o[nx]){b.disabled=true;b.classList.add('ok');b.textContent=(nx+1)+'. '+x;nx++;
+if(nx===o.length){const p=Math.max(0,o.length*10-m*5);tot+=p;const last=r+1>=SEQ.length;
+$('#fb').innerHTML=`<div class="fb okc">Round complete: +${p} points, ${m} mistake${m==1?'':'s'}.</div><button class="go" id="nx">${last?'See results':'Next round'}</button>`;
+$('#nx').onclick=()=>{r++;last?end('All rounds done',`<p class="big">${tot} / 180</p><p>${tot>=150?'You know the response and recovery flow.':'Replay to cut your mistakes.'}</p>`):round()}}}
+else{m++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#fb').innerHTML=`<div class="fb badc">That is not step ${nx+1}. Mistakes: ${m}</div>`}};
+$('#ch').append(b)})}
+round()}
+const PAIRS=[["Ports",[["443","HTTPS"],["22","SSH"],["53","DNS"],["25","SMTP"],["3389","RDP"],["23","Telnet (insecure)"],["21","FTP"],["80","HTTP"]]],
+["Defenses",[["Firewall","Filters traffic by rules"],["IDS","Detects and alerts"],["IPS","Detects and blocks"],["VPN","Encrypted tunnel"],["DMZ","Buffer zone for public servers"],["VLAN","Logical segmentation"],["Zero Trust","Never trust, always verify"],["NAC","Checks devices before joining"]]],
+["OSI layers",[["Layer 1","Physical"],["Layer 2","Data link: switches, MAC"],["Layer 3","Network: IP, routers"],["Layer 4","Transport: TCP, UDP"],["Layer 5","Session"],["Layer 6","Presentation"],["Layer 7","Application"]]],
+["Threats",[["Worm","Spreads on its own"],["Trojan","Disguised as legit software"],["Ransomware","Encrypts files for payment"],["Spyware","Secretly gathers info"],["Phishing","Deceptive messages steal logins"],["MitM","Intercepts communication"],["DDoS","Floods target to deny service"],["Zero-day","Flaw with no patch yet"]]]];
+function g4(){let r=0,mv=0;
+function round(){const[n,P]=PAIRS[r];let open=[],got=0,m=0,lock=false;
+st.innerHTML=`<div class="hud"><span>Round ${r+1}/${PAIRS.length}: ${n}</span><span id="mv">Moves 0</span></div><div class="card"><p class="mut">Flip two cards. Match each term with its meaning.</p><div id="gr" class="grid"></div><div id="fb"></div></div>`;
+sh(P.flatMap((p,i)=>[[i,p[0]],[i,p[1]]])).forEach(([i,t])=>{const b=document.createElement('button');b.className='mem';b.textContent='?';
+b.onclick=()=>{if(lock||b.classList.contains('up')||b.classList.contains('ok'))return;b.classList.add('up');b.textContent=t;open.push([b,i]);
+if(open.length===2){m++;$('#mv').textContent='Moves '+m;const[[x,a],[y,c]]=open;open=[];
+if(a===c){x.className=y.className='mem ok';got++;if(got===P.length){mv+=m;const last=r+1>=PAIRS.length;
+$('#fb').innerHTML=`<div class="fb okc">Cleared in ${m} moves.</div><button class="go" id="nx">${last?'See results':'Next round'}</button>`;
+$('#nx').onclick=()=>{r++;last?end('All boards cleared',`<p class="big">${mv} moves</p><p>${mv<=50?'Sharp memory. Perfect is 31.':'Replay to beat your move count. Perfect is 31.'}</p>`):round()}}}
+else{lock=true;setTimeout(()=>{[x,y].forEach(z=>{z.className='mem';z.textContent='?'});lock=false},900)}}};
+$('#gr').append(b)})}
+round()}
+const BK=["Symmetric","Asymmetric","Hashing","Ops and policy"];
+const SORT=[["AES",0],["One shared secret key",0],["Fast bulk encryption",0],["RSA",1],["Public and private key pair",1],["Digital signature",1],["SHA-256",2],["One-way, cannot be reversed",2],["Integrity fingerprint",2],["Change management",3],["Data retention schedule",3],["Security awareness training",3],["Secure data destruction",3],["Configuration baseline",3],["Log monitoring",3]];
+function g5(){let sel=null,mis=0,left=SORT.length;
+st.innerHTML=`<div class="hud"><span>Mistakes <b id="ms">0</b></span></div><div class="card"><p class="mut">Tap a chip, then tap the bucket it belongs to.</p><div id="pool" class="chips"></div></div><div class="buckets">${BK.map((b,k)=>`<div class="bucket" tabindex="0" role="button" data-k="${k}"><b>${b}</b><div id="b${k}"></div></div>`).join('')}</div>`;
+sh(SORT).forEach(([t,a])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.a=a;
+b.onclick=()=>{if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel')};$('#pool').append(b)});
+st.querySelectorAll('.bucket').forEach(d=>d.onclick=()=>{if(!sel)return;const k=+d.dataset.k;
+if(+sel.dataset.a===k){const s=document.createElement('span');s.className='tag';s.textContent=sel.textContent;$('#b'+k).append(s);sel.remove();sel=null;
+if(--left===0){const p=Math.max(0,100-mis*5);end('Board sorted',`<p class="big">${p} / 100</p><p>${mis} mistake${mis==1?'':'s'}. ${p>=85?'You can separate the crypto families and the ops basics.':'Replay and focus on which key or process each item uses.'}</p>`)}}
+else{mis++;$('#ms').textContent=mis;const c=sel;c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400)}});}
+const G=[{n:"Security Principles",s:"1 Principles",w:"26%",e:"🛡️",g:"CIA Triage",d:"Sort each scenario into confidentiality, integrity, availability or non-repudiation before the 12-second timer runs out. Three lives, streak bonuses.",t:"CIA triad, authentication, non-repudiation, security goals in real scenarios",run:()=>mc({items:D1.map(([t,a,w])=>[t,null,a,w]),opts:CIA,secs:12})},
+{n:"Business Continuity, Disaster Recovery and Incident Response",s:"2 BC, DR, IR",w:"10%",e:"🚨",g:"Order of Operations",d:"Rebuild four sequences in the right order: incident response phases, the continuity planning workflow, recovery site speed and plan scope.",t:"Incident response lifecycle, BIA, RTO and RPO, BCP vs DRP vs IRP, hot, warm and cold sites",run:g2},
+{n:"Access Controls Concepts",s:"3 Access",w:"22%",e:"🔑",g:"The Bouncer",d:"Decide which access control concept fits each situation. Three lives, explanations after every answer.",t:"DAC, MAC, RBAC, least privilege, separation of duties, MFA factors, AAA, physical controls",run:()=>mc({items:D3})},
+{n:"Network Security",s:"4 Network",w:"24%",e:"🌐",g:"Packet Match",d:"Four memory boards: ports and protocols, network defenses, OSI layers and common threats. Fewer moves means a better score.",t:"Ports, firewalls, IDS and IPS, VPN, DMZ, VLAN, zero trust, OSI model, malware and attacks",run:g4},
+{n:"Security Operations",s:"5 Operations",w:"18%",e:"⚙️",g:"Sort the Ops Board",d:"Drop 15 chips into four buckets: symmetric encryption, asymmetric encryption, hashing, and operational policy and practice.",t:"Encryption types, hashing, data handling, change and configuration management, awareness training, logging",run:g5}];
+function nav(){$('#nav').innerHTML=G.map((g,k)=>`<button class="${k===cur?'on':''}" data-k="${k}">${g.e} ${g.s}${done[k]?' ✓':''}</button>`).join('');
+$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>open(+b.dataset.k))}
+function open(k){cur=k;nav();const g=G[k];st.innerHTML=`<div class="card"><p class="mut">Domain ${k+1}, ${g.w} of the exam</p><h2>${g.e} ${g.n}</h2><h3>${g.g}</h3><p>${g.d}</p><p><b>Topics covered:</b> ${g.t}</p><button class="go" id="st">Start game</button></div>`;$('#st').onclick=g.run}
+function end(h,b){done[cur]=1;nav();st.innerHTML=`<div class="card"><h2>${h}</h2>${b}<button class="go" id="ag">Play again</button><button class="ghost" id="ng">Next game</button></div>`;
+$('#ag').onclick=G[cur].run;$('#ng').onclick=()=>open((cur+1)%G.length)}
+open(0);
+</script></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domain 1: Security Principles Flash Cards</title>
+<meta name="claude:search" content="Interactive flash card game for ISC2 Certified in Cybersecurity (CC) Domain 1, Security Principles. Students flip cards, mark each as known or still learning, and replay the missed cards. Clean card-based study game, similar to Quizlet or Anki.">
+<style>
+:root{--bg:#f6f7fb;--fg:#1b2030;--muted:#5d667d;--card:#fff;--back:#eef2ff;--border:#d9deec;--accent:#2457d6;--good:#168a4a;--bad:#c2382e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151f;--fg:#eceff8;--muted:#a3abc2;--card:#1c2132;--back:#232a42;--border:#333b57;--accent:#7aa2ff;--good:#4cc582;--bad:#ff7b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151f;--fg:#eceff8;--muted:#a3abc2;--card:#1c2132;--back:#232a42;--border:#333b57;--accent:#7aa2ff;--good:#4cc582;--bad:#ff7b70;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 16px 32px}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:600}
+h1{font-size:1.5rem;margin:.5rem 0 .25rem;line-height:1.25}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin:8px 0 14px}
+.scene{perspective:1100px}
+.card{position:relative;height:clamp(250px,46vh,340px);cursor:pointer;outline:none}
+.inner{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--border);border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:auto;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.face.b{transform:rotateY(180deg);background:var(--back);border-color:var(--accent)}
+.lab{position:absolute;top:12px;left:16px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.txt{font-size:1.2rem;font-weight:600;max-width:100%}
+.face.b .txt{font-size:1.02rem;font-weight:500;text-align:left}
+.hint{position:absolute;bottom:10px;font-size:.75rem;color:var(--muted)}
+.card:focus-visible .face{outline:3px solid var(--accent)}
+.row{display:flex;gap:12px;margin-top:16px}
+button{font:inherit;font-weight:600;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--fg);padding:12px 14px;cursor:pointer;flex:1}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.no{border-color:var(--bad);color:var(--bad)}
+button.yes{border-color:var(--good);color:var(--good)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.end{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 18px}
+.big{font-size:3rem;font-weight:800;color:var(--accent);margin:0}
+.keys{color:var(--muted);font-size:.78rem;text-align:center;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.inner,.bar i{transition:none}}
+</style></head>
+<body><main>
+<span class="tag">🛡️ Domain 1 · 24% of the exam</span>
+<h1>Domain 1: Security Principles Flash Cards</h1>
+<p class="sub">ISC2 CC exam outline effective September 1, 2026. 20 cards. Flip each card, then mark whether you knew it.</p>
+<div id="play">
+<div class="bar"><i id="pb"></i></div>
+<div class="stats"><span id="cnt"></span><span id="sc"></span></div>
+<div class="scene"><div class="card" id="card" tabindex="0" role="button" aria-label="Flash card. Press to flip."><div class="inner">
+<div class="face f"><span class="lab">Question</span><div class="txt" id="q"></div><span class="hint">Tap or press Space to reveal</span></div>
+<div class="face b"><span class="lab">Answer</span><div class="txt" id="a"></div></div>
+</div></div></div>
+<div class="row"><button class="no" id="no" disabled>Still learning</button><button class="yes" id="yes" disabled>Got it</button></div>
+<p class="keys">Space = flip &nbsp;·&nbsp; ← still learning &nbsp;·&nbsp; → got it</p>
+</div>
+<div id="end" class="end" hidden>
+<p class="big" id="pct"></p><h2 id="msg" style="margin:.2rem 0"></h2><p class="sub" id="det"></p>
+<div class="row"><button id="rm" class="pri">Replay missed cards</button><button id="ra">Shuffle and play all</button></div>
+</div>
+</main>
+<script>
+var DECK=[["What does the CIA triad stand for?", "Confidentiality, Integrity, Availability: the three core goals of information security."], ["Ransomware that locks your files mainly attacks which pillar?", "Availability (and confidentiality too if the data is also stolen)."], ["Authentication vs authorization?", "Authentication proves who you are. Authorization decides what you may do. Authentication always comes first."], ["Password + PIN: is this MFA?", "No. Both are something you know. MFA needs different factor categories: know, have, are."], ["What is non-repudiation?", "A party cannot credibly deny an action. Achieved with digital signatures, strong authentication and tamper-resistant logs."], ["Define risk.", "The chance that a threat exploits a vulnerability, combining likelihood and impact on an asset."], ["Name the four risk treatments.", "Mitigate (reduce), transfer (share), avoid, accept."], ["Buying cyber insurance is which risk treatment?", "Transfer. It shares the financial loss, but responsibility stays with you."], ["Inherent vs residual risk?", "Inherent risk is before controls. Residual risk is what remains after controls."], ["What is the ALE formula?", "ALE = SLE × ARO, where SLE = asset value × exposure factor."], ["Policy, standard, procedure, guideline: what is each?", "Policy = why (mandatory). Standard = what, measurable. Procedure = how, step by step. Guideline = optional advice."], ["Name three common security frameworks.", "NIST CSF, ISO/IEC 27001 (certifiable ISMS), CIS Controls."], ["Is PCI DSS a law?", "No. It is an industry standard enforced by contract with the card brands."], ["Name the three control categories.", "Technical (logical), administrative (managerial), physical."], ["Name the control functions.", "Preventive, detective, corrective, deterrent, compensating, recovery."], ["A security camera is which kind of control?", "Physical and detective (also a deterrent)."], ["Due diligence vs due care?", "Due diligence = research before acting. Due care = act responsibly on what you learned."], ["List the four ISC2 Code of Ethics canons in order.", "1) Protect society, the common good, public trust and infrastructure. 2) Act honorably, honestly, justly, responsibly, legally. 3) Provide diligent and competent service to principals. 4) Advance and protect the profession."], ["Your boss asks you to hide a breach. Which canon wins?", "Canon 1: protecting society and public trust outranks loyalty to the employer."], ["Data minimization vs purpose limitation?", "Minimization: collect only what is needed. Purpose limitation: use data only for the reason it was collected."]];
+var order=[],idx=0,known=0,missed=[],flipped=false,total=0;
+var $=function(i){return document.getElementById(i)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(cards){order=shuffle(cards.slice());total=order.length;idx=0;known=0;missed=[];$("end").hidden=true;$("play").hidden=false;show()}
+function show(){
+ if(idx>=order.length){return finish()}
+ flipped=false;$("card").classList.remove("flipped");
+ $("q").textContent=order[idx][0];$("a").textContent=order[idx][1];
+ $("cnt").textContent="Card "+(idx+1)+" of "+total;
+ $("sc").textContent="Got it: "+known+"  ·  Still learning: "+missed.length;
+ $("pb").style.width=(idx/total*100)+"%";
+ $("yes").disabled=true;$("no").disabled=true;
+}
+function flip(){if(idx>=order.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped);if(flipped){$("yes").disabled=false;$("no").disabled=false}}
+function mark(ok){if(!flipped)return;if(ok){known++}else{missed.push(order[idx])}idx++;show()}
+function finish(){
+ $("play").hidden=true;$("end").hidden=false;
+ var p=Math.round(known/total*100);$("pct").textContent=p+"%";
+ $("msg").textContent=p>=90?"Excellent! Exam ready.":p>=70?"Good work. Almost there.":"Keep going. Review and replay.";
+ $("det").textContent=known+" of "+total+" cards known. "+(missed.length?missed.length+" to review.":"No cards missed.");
+ $("rm").style.display=missed.length?"":"none";
+}
+$("card").addEventListener("click",flip);
+$("card").addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+$("yes").addEventListener("click",function(){mark(true)});
+$("no").addEventListener("click",function(){mark(false)});
+document.addEventListener("keydown",function(e){if($("play").hidden)return;if(e.key==="ArrowRight")mark(true);else if(e.key==="ArrowLeft")mark(false)});
+$("rm").addEventListener("click",function(){start(missed)});
+$("ra").addEventListener("click",function(){start(DECK)});
+start(DECK);
+</script></body></html>

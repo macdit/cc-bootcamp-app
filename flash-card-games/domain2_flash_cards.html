@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domain 2: Security Governance Flash Cards</title>
+<meta name="claude:search" content="Interactive flash card game for ISC2 Certified in Cybersecurity (CC) Domain 2, Security Governance. Students flip cards, mark each as known or still learning, and replay the missed cards. Clean card-based study game, similar to Quizlet or Anki.">
+<style>
+:root{--bg:#f6f7fb;--fg:#1b2030;--muted:#5d667d;--card:#fff;--back:#eef2ff;--border:#d9deec;--accent:#7a3fc4;--good:#168a4a;--bad:#c2382e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151f;--fg:#eceff8;--muted:#a3abc2;--card:#1c2132;--back:#232a42;--border:#333b57;--accent:#c09bff;--good:#4cc582;--bad:#ff7b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151f;--fg:#eceff8;--muted:#a3abc2;--card:#1c2132;--back:#232a42;--border:#333b57;--accent:#c09bff;--good:#4cc582;--bad:#ff7b70;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 16px 32px}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:600}
+h1{font-size:1.5rem;margin:.5rem 0 .25rem;line-height:1.25}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin:8px 0 14px}
+.scene{perspective:1100px}
+.card{position:relative;height:clamp(250px,46vh,340px);cursor:pointer;outline:none}
+.inner{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--border);border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:auto;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.face.b{transform:rotateY(180deg);background:var(--back);border-color:var(--accent)}
+.lab{position:absolute;top:12px;left:16px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.txt{font-size:1.2rem;font-weight:600;max-width:100%}
+.face.b .txt{font-size:1.02rem;font-weight:500;text-align:left}
+.hint{position:absolute;bottom:10px;font-size:.75rem;color:var(--muted)}
+.card:focus-visible .face{outline:3px solid var(--accent)}
+.row{display:flex;gap:12px;margin-top:16px}
+button{font:inherit;font-weight:600;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--fg);padding:12px 14px;cursor:pointer;flex:1}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.no{border-color:var(--bad);color:var(--bad)}
+button.yes{border-color:var(--good);color:var(--good)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.end{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 18px}
+.big{font-size:3rem;font-weight:800;color:var(--accent);margin:0}
+.keys{color:var(--muted);font-size:.78rem;text-align:center;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.inner,.bar i{transition:none}}
+</style></head>
+<body><main>
+<span class="tag">📋 Domain 2 · 17.3% of the exam</span>
+<h1>Domain 2: Security Governance Flash Cards</h1>
+<p class="sub">ISC2 CC exam outline effective September 1, 2026. 22 cards. Flip each card, then mark whether you knew it.</p>
+<div id="play">
+<div class="bar"><i id="pb"></i></div>
+<div class="stats"><span id="cnt"></span><span id="sc"></span></div>
+<div class="scene"><div class="card" id="card" tabindex="0" role="button" aria-label="Flash card. Press to flip."><div class="inner">
+<div class="face f"><span class="lab">Question</span><div class="txt" id="q"></div><span class="hint">Tap or press Space to reveal</span></div>
+<div class="face b"><span class="lab">Answer</span><div class="txt" id="a"></div></div>
+</div></div></div>
+<div class="row"><button class="no" id="no" disabled>Still learning</button><button class="yes" id="yes" disabled>Got it</button></div>
+<p class="keys">Space = flip &nbsp;·&nbsp; ← still learning &nbsp;·&nbsp; → got it</p>
+</div>
+<div id="end" class="end" hidden>
+<p class="big" id="pct"></p><h2 id="msg" style="margin:.2rem 0"></h2><p class="sub" id="det"></p>
+<div class="row"><button id="rm" class="pri">Replay missed cards</button><button id="ra">Shuffle and play all</button></div>
+</div>
+</main>
+<script>
+var DECK=[["What does GRC stand for and why does it matter?", "Governance, Risk and Compliance. It joins direction, risk handling and legal obligations so effort goes where it matters most."], ["Who is ultimately accountable for security?", "Senior management and the board, not the IT team."], ["What is a risk register?", "A living list of identified risks with owners, ratings and treatments."], ["Business continuity vs disaster recovery?", "BC keeps critical business functions running. DR restores IT systems and data. DR is a subset of BC."], ["Which plan documents belong to BC and DR?", "BCP (Business Continuity Plan) and DRP (Disaster Recovery Plan)."], ["What does a Business Impact Analysis (BIA) do?", "Identifies critical processes and measures the damage if they stop. It produces MTD, RTO and RPO values."], ["What is MTD?", "Maximum Tolerable Downtime: the longest a process can be down before unacceptable damage."], ["What is RTO?", "Recovery Time Objective: target time to restore a system after an outage."], ["What is RPO?", "Recovery Point Objective: maximum acceptable data loss, measured as time back from the incident."], ["What rule links RTO and MTD?", "RTO must be less than or equal to MTD."], ["Full vs incremental vs differential backup?", "Full: everything. Incremental: changes since the last backup of any type. Differential: changes since the last full backup."], ["What is the 3-2-1 backup rule?", "3 copies, on 2 different media, with 1 stored off-site."], ["Is RAID a backup?", "No. RAID protects against disk failure only. It also copies deletions, corruption and malware."], ["Hot vs warm vs cold site?", "Hot: ready in minutes, highest cost. Warm: hours to days. Cold: empty space, days to weeks, lowest cost."], ["Order DR tests from least to most disruptive.", "Read-through, tabletop or walkthrough, simulation, parallel test, full interruption test."], ["What is model drift and why is it a BC/DR concern?", "An AI system's performance degrades as real-world data changes, which can hurt critical operations that depend on it."], ["Awareness vs training vs education?", "Awareness: everyone, recognize threats. Training: specific skills for tasks. Education: deep knowledge for security professionals."], ["Spear phishing vs whaling?", "Spear phishing targets a specific person or group. Whaling targets senior executives."], ["Vishing vs smishing vs pretexting?", "Vishing: voice call. Smishing: SMS or chat message. Pretexting: an invented story to extract information."], ["Why verify requests through a second channel?", "AI can now produce flawless phishing, cloned voices and deepfakes, so how convincing a message looks is no longer proof."], ["KPI vs KRI?", "A KPI shows how well a process performs. A KRI is an early warning that risk exposure is rising."], ["Dashboard vs scorecard vs report?", "Dashboard: live indicators. Scorecard: results against targets. Report: detailed formal summary for executives or auditors."]];
+var order=[],idx=0,known=0,missed=[],flipped=false,total=0;
+var $=function(i){return document.getElementById(i)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(cards){order=shuffle(cards.slice());total=order.length;idx=0;known=0;missed=[];$("end").hidden=true;$("play").hidden=false;show()}
+function show(){
+ if(idx>=order.length){return finish()}
+ flipped=false;$("card").classList.remove("flipped");
+ $("q").textContent=order[idx][0];$("a").textContent=order[idx][1];
+ $("cnt").textContent="Card "+(idx+1)+" of "+total;
+ $("sc").textContent="Got it: "+known+"  ·  Still learning: "+missed.length;
+ $("pb").style.width=(idx/total*100)+"%";
+ $("yes").disabled=true;$("no").disabled=true;
+}
+function flip(){if(idx>=order.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped);if(flipped){$("yes").disabled=false;$("no").disabled=false}}
+function mark(ok){if(!flipped)return;if(ok){known++}else{missed.push(order[idx])}idx++;show()}
+function finish(){
+ $("play").hidden=true;$("end").hidden=false;
+ var p=Math.round(known/total*100);$("pct").textContent=p+"%";
+ $("msg").textContent=p>=90?"Excellent! Exam ready.":p>=70?"Good work. Almost there.":"Keep going. Review and replay.";
+ $("det").textContent=known+" of "+total+" cards known. "+(missed.length?missed.length+" to review.":"No cards missed.");
+ $("rm").style.display=missed.length?"":"none";
+}
+$("card").addEventListener("click",flip);
+$("card").addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+$("yes").addEventListener("click",function(){mark(true)});
+$("no").addEventListener("click",function(){mark(false)});
+document.addEventListener("keydown",function(e){if($("play").hidden)return;if(e.key==="ArrowRight")mark(true);else if(e.key==="ArrowLeft")mark(false)});
+$("rm").addEventListener("click",function(){start(missed)});
+$("ra").addEventListener("click",function(){start(DECK)});
+start(DECK);
+</script></body></html>

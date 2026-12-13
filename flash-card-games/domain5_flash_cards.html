@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domain 5: Security Operations and Incident Response Flash Cards</title>
+<meta name="claude:search" content="Interactive flash card game for ISC2 Certified in Cybersecurity (CC) Domain 5, Security Operations and Incident Response. Students flip cards, mark each as known or still learning, and replay the missed cards. Clean card-based study game, similar to Quizlet or Anki.">
+<style>
+:root{--bg:#f6f7fb;--fg:#1b2030;--muted:#5d667d;--card:#fff;--back:#eef2ff;--border:#d9deec;--accent:#b3261e;--good:#168a4a;--bad:#c2382e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151f;--fg:#eceff8;--muted:#a3abc2;--card:#1c2132;--back:#232a42;--border:#333b57;--accent:#ff8a80;--good:#4cc582;--bad:#ff7b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151f;--fg:#eceff8;--muted:#a3abc2;--card:#1c2132;--back:#232a42;--border:#333b57;--accent:#ff8a80;--good:#4cc582;--bad:#ff7b70;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 16px 32px}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:600}
+h1{font-size:1.5rem;margin:.5rem 0 .25rem;line-height:1.25}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin:8px 0 14px}
+.scene{perspective:1100px}
+.card{position:relative;height:clamp(250px,46vh,340px);cursor:pointer;outline:none}
+.inner{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--border);border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:auto;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.face.b{transform:rotateY(180deg);background:var(--back);border-color:var(--accent)}
+.lab{position:absolute;top:12px;left:16px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.txt{font-size:1.2rem;font-weight:600;max-width:100%}
+.face.b .txt{font-size:1.02rem;font-weight:500;text-align:left}
+.hint{position:absolute;bottom:10px;font-size:.75rem;color:var(--muted)}
+.card:focus-visible .face{outline:3px solid var(--accent)}
+.row{display:flex;gap:12px;margin-top:16px}
+button{font:inherit;font-weight:600;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--fg);padding:12px 14px;cursor:pointer;flex:1}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.no{border-color:var(--bad);color:var(--bad)}
+button.yes{border-color:var(--good);color:var(--good)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.end{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 18px}
+.big{font-size:3rem;font-weight:800;color:var(--accent);margin:0}
+.keys{color:var(--muted);font-size:.78rem;text-align:center;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.inner,.bar i{transition:none}}
+</style></head>
+<body><main>
+<span class="tag">🚨 Domain 5 · 17.3% of the exam</span>
+<h1>Domain 5: Security Operations and Incident Response Flash Cards</h1>
+<p class="sub">ISC2 CC exam outline effective September 1, 2026. 26 cards. Flip each card, then mark whether you knew it.</p>
+<div id="play">
+<div class="bar"><i id="pb"></i></div>
+<div class="stats"><span id="cnt"></span><span id="sc"></span></div>
+<div class="scene"><div class="card" id="card" tabindex="0" role="button" aria-label="Flash card. Press to flip."><div class="inner">
+<div class="face f"><span class="lab">Question</span><div class="txt" id="q"></div><span class="hint">Tap or press Space to reveal</span></div>
+<div class="face b"><span class="lab">Answer</span><div class="txt" id="a"></div></div>
+</div></div></div>
+<div class="row"><button class="no" id="no" disabled>Still learning</button><button class="yes" id="yes" disabled>Got it</button></div>
+<p class="keys">Space = flip &nbsp;·&nbsp; ← still learning &nbsp;·&nbsp; → got it</p>
+</div>
+<div id="end" class="end" hidden>
+<p class="big" id="pct"></p><h2 id="msg" style="margin:.2rem 0"></h2><p class="sub" id="det"></p>
+<div class="row"><button id="rm" class="pri">Replay missed cards</button><button id="ra">Shuffle and play all</button></div>
+</div>
+</main>
+<script>
+var DECK=[["Name the typical data classification levels.", "Public, internal (private), confidential, restricted (secret)."], ["Data owner vs data custodian?", "Owner: accountable, sets classification and access. Custodian: stores and protects the data day to day."], ["Masking vs tokenization?", "Masking hides part of a value. Tokenization replaces it with a random token, with the real value kept in a secure vault."], ["Clear vs purge vs destroy?", "Clear: overwrite. Purge: cryptographic erase or degauss, recovery infeasible. Destroy: physical destruction, most certain."], ["Describe symmetric encryption.", "One shared secret key. Fast. Problem: distributing the key. Example: AES."], ["Describe asymmetric encryption.", "A public and private key pair. Solves key exchange and enables digital signatures. Slower. Examples: RSA, ECC."], ["What is hashing?", "A one-way function producing a fixed-length digest. Verifies integrity. No key. Use SHA-256 or SHA-3. MD5 and SHA-1 are broken."], ["Which key encrypts, and which key signs?", "Encrypt with the recipient's public key. Sign with your own private key."], ["What is harvest now, decrypt later?", "Attackers steal encrypted data today to decrypt it once quantum computers can break RSA and ECC. Post-quantum algorithms address this."], ["What does a SIEM do?", "Collects and correlates logs centrally, raises alerts and supports investigation and reporting."], ["True positive, false positive, false negative?", "True positive: real threat flagged. False positive: harmless event flagged. False negative: real attack missed (most dangerous)."], ["List the triage steps.", "Detect, validate, correlate, prioritize (severity and asset criticality), then escalate or close."], ["Match actor to motive: script kiddie, hacktivist, cybercriminal, nation-state.", "Notoriety, political or social cause, financial gain, espionage or strategic advantage (APT)."], ["Virus vs worm vs trojan?", "Virus: attaches to files. Worm: self-spreads over networks. Trojan: disguised as legitimate, does not self-replicate."], ["What is an Indicator of Compromise (IoC)?", "Evidence of an attack, such as a malicious IP address, domain or file hash."], ["What are MITRE ATT&CK and the Cyber Kill Chain?", "ATT&CK: knowledge base of attacker tactics and techniques. Kill Chain: seven stages from reconnaissance to actions on objectives."], ["Event vs incident vs breach?", "Event: any occurrence. Incident: event that harms or may harm CIA or violates policy. Breach: confirmed unauthorized access to protected data."], ["List the incident response phases in order.", "Preparation, detection and analysis, containment, eradication, recovery, post-incident (lessons learned)."], ["What are chain of custody and order of volatility?", "Chain of custody: documented evidence handling. Order of volatility: collect short-lived data first (memory, network, disk, backups)."], ["What is a tabletop exercise?", "A low-cost, discussion-based walk through a scenario by the response team."], ["EOL and EOS: what to do?", "Vendor stops updates, so plan replacement, isolate the device or apply compensating controls."], ["Baseline, hardening, configuration drift?", "Baseline: approved secure setup. Hardening: remove unneeded services and defaults. Drift: systems slowly diverging from the baseline."], ["List the change management steps.", "Request, assess, approve (CAB), test, implement with rollback plan, document and review."], ["Red vs blue vs purple team?", "Red attacks, blue defends, purple means both collaborate in real time."], ["Vulnerability scan vs penetration test; SAST vs DAST?", "Scan finds, pen test proves by exploiting. SAST analyzes code without running it. DAST tests the running application."], ["Name physical penetration testing methods.", "Tailgating, impersonation, phishing and pretexting, lock picking and badge tests. Staff act as a human firewall."]];
+var order=[],idx=0,known=0,missed=[],flipped=false,total=0;
+var $=function(i){return document.getElementById(i)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(cards){order=shuffle(cards.slice());total=order.length;idx=0;known=0;missed=[];$("end").hidden=true;$("play").hidden=false;show()}
+function show(){
+ if(idx>=order.length){return finish()}
+ flipped=false;$("card").classList.remove("flipped");
+ $("q").textContent=order[idx][0];$("a").textContent=order[idx][1];
+ $("cnt").textContent="Card "+(idx+1)+" of "+total;
+ $("sc").textContent="Got it: "+known+"  ·  Still learning: "+missed.length;
+ $("pb").style.width=(idx/total*100)+"%";
+ $("yes").disabled=true;$("no").disabled=true;
+}
+function flip(){if(idx>=order.length)return;flipped=!flipped;$("card").classList.toggle("flipped",flipped);if(flipped){$("yes").disabled=false;$("no").disabled=false}}
+function mark(ok){if(!flipped)return;if(ok){known++}else{missed.push(order[idx])}idx++;show()}
+function finish(){
+ $("play").hidden=true;$("end").hidden=false;
+ var p=Math.round(known/total*100);$("pct").textContent=p+"%";
+ $("msg").textContent=p>=90?"Excellent! Exam ready.":p>=70?"Good work. Almost there.":"Keep going. Review and replay.";
+ $("det").textContent=known+" of "+total+" cards known. "+(missed.length?missed.length+" to review.":"No cards missed.");
+ $("rm").style.display=missed.length?"":"none";
+}
+$("card").addEventListener("click",flip);
+$("card").addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+$("yes").addEventListener("click",function(){mark(true)});
+$("no").addEventListener("click",function(){mark(false)});
+document.addEventListener("keydown",function(e){if($("play").hidden)return;if(e.key==="ArrowRight")mark(true);else if(e.key==="ArrowLeft")mark(false)});
+$("rm").addEventListener("click",function(){start(missed)});
+$("ra").addEventListener("click",function(){start(DECK)});
+start(DECK);
+</script></body></html>
